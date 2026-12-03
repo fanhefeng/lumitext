@@ -11,11 +11,31 @@
   <meta property="og:image" content="https://fanhefeng.github.io/lumitext/media/studio.webp">
   <link rel="canonical" href="https://fanhefeng.github.io/lumitext/">
   <link rel="icon" href="icon.png" type="image/png">
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="player.js"></script>
+  <link rel="stylesheet" href="style.css?v=5c1b02d2a4">
+  <script type="module" src="player.js?v=b4618207a9"></script>
   <title>Lumitext — Your words, at rest.</title>
 </head>
 <body>
+  <svg class="glyphs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 4.8c0-.8.9-1.3 1.6-.9l12 7.2c.7.4.7 1.4 0 1.8l-12 7.2c-.7.4-1.6-.1-1.6-.9z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4h4v16H6zm8 0h4v16h-4z"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path d="M15 8c2.2 2.2 2.2 5.8 0 8m3-11c4 4 4 10 0 14"/></symbol>
+    <symbol id="i-muted" viewBox="0 0 24 24"><path fill="currentColor" d="M3 9h4l5-4v14l-5-4H3z"/><path d="m16 9 6 6m0-6-6 6"/></symbol>
+    <symbol id="i-full" viewBox="0 0 24 24"><path d="M4 10V5h5m6 0h5v5m0 4v5h-5m-6 0H4v-5"/></symbol>
+    <symbol id="i-restore" viewBox="0 0 24 24"><path d="M9 4v5H4m16 0h-5V4m0 16v-5h5M4 15h5v5"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  </svg>
+  <template id="transport-template">
+    <div class="transport" role="group" aria-label="Playback controls" hidden>
+      <button type="button" class="tool transport-play" aria-label="Play" title="Play"><svg aria-hidden="true"><use href="#i-play"/></svg></button>
+      <span class="time"><span class="elapsed">0:00</span><span class="time-divider"> / </span><span class="total">0:00</span></span>
+      <label class="seek"><span class="sr-only">Seek through the film</span><input type="range" min="0" max="1" step="0.1" value="0" disabled></label>
+      <button type="button" class="tool sound" aria-label="Mute" title="Mute"><svg aria-hidden="true"><use href="#i-volume"/></svg></button>
+      <button type="button" class="tool cc" aria-label="English captions" aria-pressed="true" title="Turn English captions off"><span aria-hidden="true">CC</span></button>
+      <button type="button" class="tool expand" aria-label="Enter fullscreen" title="Enter fullscreen"><svg aria-hidden="true"><use href="#i-full"/></svg></button>
+      <button type="button" class="tool close-film" aria-label="Close film" title="Close film"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+  </template>
   <a class="skip" href="#content">Skip to content</a>
   <header class="mast"><div class="wrap mast-inner">
     <a class="wordmark" href="./" aria-label="Lumitext home">Lumitext</a>
@@ -24,12 +44,17 @@
   <main id="content">
     <section class="exhibit" aria-labelledby="page-title">
       <figure class="player launch" data-film="launch" data-wide-duration="24" data-tall-duration="15" aria-labelledby="launch-title">
-        <div class="frame">
-          <video id="launch-video" controls playsinline preload="none" tabindex="0" aria-labelledby="launch-title" width="1280" height="720" poster="media/launch-wide.webp">
-            <source src="media/launch-wide.mp4" type="video/mp4">
-            <track kind="captions" srclang="en" label="English" src="media/launch-wide.vtt" default>
-          </video>
-          <img class="exhibit-art" src="media/studio.webp" width="1280" height="720" fetchpriority="high" alt="A Mac displays ‘See you tomorrow.’ in the Paper color preset on a desk at dusk." hidden>
+        <div class="screening">
+          <div class="frame">
+            <video id="launch-video" controls playsinline preload="none" tabindex="0" aria-labelledby="launch-title" width="1280" height="720" poster="media/launch-wide.webp">
+              <source src="media/launch-wide.mp4" type="video/mp4">
+              <track kind="captions" srclang="en" label="English" src="media/launch-wide.vtt" default>
+            </video>
+            <img class="exhibit-art" src="media/studio.webp" width="1280" height="720" fetchpriority="high" alt="A Mac displays ‘See you tomorrow.’ in the Paper color preset on a desk at dusk." hidden>
+            <button class="film-entry" type="button" aria-label="Play the Lumitext launch film" aria-describedby="launch-duration" hidden>
+              <span class="entry-badge"><span class="entry-icon"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span class="entry-title">Launch film</span><span id="launch-duration" class="entry-time">0:24</span></span>
+            </button>
+          </div>
         </div>
         <figcaption class="wrap filmbar">
           <fieldset class="presets" hidden>
@@ -38,8 +63,7 @@
             <label><input type="radio" name="preset" value="forest"><span>Forest</span></label>
             <label><input type="radio" name="preset" value="gold"><span>Gold</span></label>
           </fieldset>
-          <button class="back" type="button" hidden>Back to preview</button>
-          <div class="movie-actions"><strong id="launch-title" class="sr-only">Lumitext launch film</strong><button class="play" type="button" aria-label="Play the Lumitext launch film" hidden>Watch launch film</button><span class="runtime">24 sec</span><button class="captions" type="button" aria-label="English captions for the launch film" aria-pressed="true" hidden>Captions on</button></div>
+          <strong id="launch-title" class="sr-only">Lumitext launch film</strong>
         </figcaption>
         <p class="wrap video-error" role="status" hidden>Playback is unavailable. <a class="file-link" href="media/launch-wide.mp4">Open the film directly</a>.</p>
       </figure>
@@ -52,14 +76,19 @@
       <div class="wrap">
         <div class="demo-heading"><h2 id="demo-title">Make it <em>your type.</em></h2><p>Choose a typeface, adjust the spacing, and place your words in one of nine positions. The live preview uses the same renderer as the screensaver.</p></div>
         <figure class="player demo-player" data-film="demo" data-wide-duration="19" data-tall-duration="12" aria-label="Lumitext product demo">
-          <div class="frame">
-            <video id="demo-video" controls playsinline preload="none" tabindex="0" aria-label="Lumitext product demo" width="1280" height="720" poster="media/demo-wide.webp">
-              <source src="media/demo-wide.mp4" type="video/mp4">
-              <track kind="captions" srclang="en" label="English" src="media/demo-wide.vtt" default>
-            </video>
-            <img class="exhibit-art" src="media/editor.webp" width="1480" height="820" alt="The Lumitext editor showing typeface and color controls beside a live preview of the note ‘Take it slow.’" loading="lazy" hidden>
+          <div class="screening">
+            <div class="frame">
+              <video id="demo-video" controls playsinline preload="none" tabindex="0" aria-label="Lumitext product demo" width="1280" height="720" poster="media/demo-wide.webp">
+                <source src="media/demo-wide.mp4" type="video/mp4">
+                <track kind="captions" srclang="en" label="English" src="media/demo-wide.vtt" default>
+              </video>
+              <img class="exhibit-art" src="media/editor.webp" width="1480" height="820" alt="The Lumitext editor showing typeface and color controls beside a live preview of the note ‘Take it slow.’" loading="lazy" hidden>
+              <button class="film-entry" type="button" aria-label="Play the Lumitext product demo" aria-describedby="demo-duration" hidden>
+                <span class="entry-badge"><span class="entry-icon"><svg aria-hidden="true"><use href="#i-play"/></svg></span><span class="entry-title">Product demo</span><span id="demo-duration" class="entry-time">0:19</span></span>
+              </button>
+            </div>
           </div>
-          <figcaption class="filmbar"><button class="back" type="button" hidden>Back to editor preview</button><div class="movie-actions"><button class="play" type="button" aria-label="Play the Lumitext product demo" hidden>Watch product demo</button><span class="runtime">19 sec</span><button class="captions" type="button" aria-label="English captions for the product demo" aria-pressed="true" hidden>Captions on</button></div></figcaption>
+          <figcaption class="sr-only">Lumitext product demo</figcaption>
           <p class="video-error" role="status" hidden>Playback is unavailable. <a class="file-link" href="media/demo-wide.mp4">Open the demo directly</a>.</p>
         </figure>
       </div>
