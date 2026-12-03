@@ -4,6 +4,8 @@ A custom-text screensaver for macOS Tahoe (26). Type any text — pick the font,
 weight, size, color, and position — and it shows as your screensaver, with a live
 preview that matches exactly what you'll see.
 
+[Product website and launch film](https://fanhefeng.github.io/lumitext/) · [Watch the product demo](https://fanhefeng.github.io/lumitext/#demo)
+
 **Features**
 
 - Any text in any installed font — pick weight, size, color, line spacing, and on-screen position (a 9-way grid).
