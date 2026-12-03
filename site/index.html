@@ -3,61 +3,68 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f4eb">
+  <meta name="theme-color" content="#121b21">
   <meta name="description" content="Lumitext turns your own words into a custom Mac screensaver. Choose a typeface, color and position, and see your changes live.">
-  <meta property="og:title" content="Lumitext — Your words, on your Mac.">
-  <meta property="og:description" content="A custom text screensaver for macOS Tahoe. Watch the launch film and see the editor in action.">
+  <meta property="og:title" content="Lumitext — Your words, at rest.">
+  <meta property="og:description" content="A custom text screensaver for Mac. Explore three screen colors, watch the launch film, and see the editor in action.">
   <meta property="og:type" content="website">
-  <meta property="og:image" content="https://fanhefeng.github.io/lumitext/media/launch-wide.webp">
+  <meta property="og:image" content="https://fanhefeng.github.io/lumitext/media/studio.webp">
   <link rel="canonical" href="https://fanhefeng.github.io/lumitext/">
   <link rel="icon" href="icon.png" type="image/png">
   <link rel="stylesheet" href="style.css">
   <script type="module" src="player.js"></script>
-  <title>Lumitext — Your words, on your Mac.</title>
+  <title>Lumitext — Your words, at rest.</title>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
-  <header class="mast wrap">
-    <a class="brand" href="./" aria-label="Lumitext home"><img src="icon.png" alt="" width="38" height="38">Lumitext</a>
-    <nav aria-label="Main navigation"><a href="#demo">Product demo</a><a href="https://github.com/fanhefeng/lumitext">GitHub</a></nav>
-  </header>
+  <header class="mast"><div class="wrap mast-inner">
+    <a class="wordmark" href="./" aria-label="Lumitext home">Lumitext</a>
+    <nav aria-label="Main navigation"><a href="#demo">Demo</a><a class="download" href="https://github.com/fanhefeng/lumitext/releases/latest">Get for Mac</a></nav>
+  </div></header>
   <main id="content">
-    <section class="hero wrap" aria-labelledby="page-title">
-      <div class="intro">
-        <p class="platform">For macOS Tahoe 26 and later</p>
-        <h1 id="page-title">Your words,<br>on your Mac.</h1>
-        <p class="lede">Turn a line you love into a screensaver. Leave a reminder for tomorrow, or a quiet thought for the next time you sit down.</p>
-        <div class="actions"><a class="download" href="https://github.com/fanhefeng/lumitext/releases/latest">Get Lumitext</a><a class="guide" href="https://github.com/fanhefeng/lumitext#installing-a-downloaded-zip">Installation guide</a></div>
-      </div>
-      <figure class="player" data-film="launch" data-wide-duration="24" data-tall-duration="15" aria-labelledby="launch-title">
+    <section class="exhibit" aria-labelledby="page-title">
+      <figure class="player launch" data-film="launch" data-wide-duration="24" data-tall-duration="15" aria-labelledby="launch-title">
         <div class="frame">
           <video id="launch-video" controls playsinline preload="none" tabindex="0" aria-labelledby="launch-title" width="1280" height="720" poster="media/launch-wide.webp">
             <source src="media/launch-wide.mp4" type="video/mp4">
             <track kind="captions" srclang="en" label="English" src="media/launch-wide.vtt" default>
           </video>
-          <button class="play" type="button" aria-label="Play the Lumitext launch film" hidden>Play film</button>
+          <img class="exhibit-art" src="media/studio.webp" width="1280" height="720" fetchpriority="high" alt="A Mac displays ‘See you tomorrow.’ in the Paper color preset on a desk at dusk." hidden>
         </div>
-        <figcaption><span><strong id="launch-title">Launch film</strong><span class="runtime">24 sec</span></span><button class="captions" type="button" aria-label="English captions for the launch film" aria-pressed="true" hidden>Captions on</button></figcaption>
-        <p class="video-error" role="status" hidden>Playback is unavailable. <a class="file-link" href="media/launch-wide.mp4">Open the film directly</a>.</p>
+        <figcaption class="wrap filmbar">
+          <fieldset class="presets" hidden>
+            <legend class="sr-only">Screensaver color preview</legend>
+            <label><input type="radio" name="preset" value="paper" checked><span>Paper</span></label>
+            <label><input type="radio" name="preset" value="forest"><span>Forest</span></label>
+            <label><input type="radio" name="preset" value="gold"><span>Gold</span></label>
+          </fieldset>
+          <button class="back" type="button" hidden>Back to preview</button>
+          <div class="movie-actions"><strong id="launch-title" class="sr-only">Lumitext launch film</strong><button class="play" type="button" aria-label="Play the Lumitext launch film" hidden>Watch launch film</button><span class="runtime">24 sec</span><button class="captions" type="button" aria-label="English captions for the launch film" aria-pressed="true" hidden>Captions on</button></div>
+        </figcaption>
+        <p class="wrap video-error" role="status" hidden>Playback is unavailable. <a class="file-link" href="media/launch-wide.mp4">Open the film directly</a>.</p>
       </figure>
+      <div class="wrap title-block">
+        <h1 id="page-title">Your words, <em>at rest.</em></h1>
+        <p>A custom text screensaver. <br>For macOS Tahoe 26 and later.</p>
+      </div>
     </section>
-    <section id="demo" class="demo" aria-labelledby="demo-heading">
-      <div class="feature wrap">
-        <div class="feature-copy"><h2 id="demo-heading">Make it <br>your type.</h2><p>Choose a typeface, adjust the size and line spacing, and place your words in one of nine positions.</p><p>The editor and the screensaver use the same renderer. Your live preview shows exactly what will appear when your Mac goes idle.</p></div>
-        <figure class="player" data-film="demo" data-wide-duration="19" data-tall-duration="12" aria-labelledby="demo-title">
+    <section id="demo" class="demo" aria-labelledby="demo-title">
+      <div class="wrap">
+        <div class="demo-heading"><h2 id="demo-title">Make it <em>your type.</em></h2><p>Choose a typeface, adjust the spacing, and place your words in one of nine positions. The live preview uses the same renderer as the screensaver.</p></div>
+        <figure class="player demo-player" data-film="demo" data-wide-duration="19" data-tall-duration="12" aria-label="Lumitext product demo">
           <div class="frame">
-            <video id="demo-video" controls playsinline preload="none" tabindex="0" aria-labelledby="demo-title" width="1280" height="720" poster="media/demo-wide.webp">
+            <video id="demo-video" controls playsinline preload="none" tabindex="0" aria-label="Lumitext product demo" width="1280" height="720" poster="media/demo-wide.webp">
               <source src="media/demo-wide.mp4" type="video/mp4">
               <track kind="captions" srclang="en" label="English" src="media/demo-wide.vtt" default>
             </video>
-            <button class="play" type="button" aria-label="Play the Lumitext product demo" hidden>Play demo</button>
+            <img class="exhibit-art" src="media/editor.webp" width="1480" height="820" alt="The Lumitext editor showing typeface and color controls beside a live preview of the note ‘Take it slow.’" loading="lazy" hidden>
           </div>
-          <figcaption><span><strong id="demo-title">Product demo</strong><span class="runtime">19 sec</span></span><button class="captions" type="button" aria-label="English captions for the product demo" aria-pressed="true" hidden>Captions on</button></figcaption>
+          <figcaption class="filmbar"><button class="back" type="button" hidden>Back to editor preview</button><div class="movie-actions"><button class="play" type="button" aria-label="Play the Lumitext product demo" hidden>Watch product demo</button><span class="runtime">19 sec</span><button class="captions" type="button" aria-label="English captions for the product demo" aria-pressed="true" hidden>Captions on</button></div></figcaption>
           <p class="video-error" role="status" hidden>Playback is unavailable. <a class="file-link" href="media/demo-wide.mp4">Open the demo directly</a>.</p>
         </figure>
       </div>
     </section>
   </main>
-  <footer class="foot wrap"><div><a class="foot-brand" href="./">Lumitext</a><p>The Mac preview build is ad-hoc signed. Follow the installation guide for first launch.</p></div><div class="foot-links"><a href="https://github.com/fanhefeng/lumitext/releases">Releases</a><a href="https://github.com/fanhefeng/lumitext#installing-a-downloaded-zip">Installation guide</a></div></footer>
+  <footer class="wrap foot"><div><a class="wordmark" href="./">Lumitext</a><p>The Mac preview build is ad-hoc signed. Follow the installation guide for first launch.</p></div><nav aria-label="Project links"><a href="https://github.com/fanhefeng/lumitext#installing-a-downloaded-zip">Installation guide</a><a href="https://github.com/fanhefeng/lumitext">GitHub</a></nav></footer>
 </body>
 </html>
