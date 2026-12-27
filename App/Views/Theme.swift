@@ -71,9 +71,9 @@ extension ButtonStyle where Self == PressableButtonStyle {
     static var pressable: PressableButtonStyle { .init() }
 }
 
-/// Shared warning chrome: a Liquid Glass platter tinted toward the warning color,
-/// with a leading icon. Used by the move-to-Applications notice and the
-/// persistence-failure banner.
+/// Warnings are content, not navigation chrome. Keep their surface neutral and
+/// reserve the semantic warning color for the icon; native glass belongs to
+/// the sidebar and interactive controls.
 struct WarningCard<Content: View>: View {
     let symbol: String
     @ViewBuilder var content: Content
@@ -86,9 +86,12 @@ struct WarningCard<Content: View>: View {
         }
         .padding(Theme.s3)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .glassEffect(
-            .regular.tint(Theme.warning.opacity(0.22)),
-            in: RoundedRectangle(cornerRadius: Theme.rSmall, style: .continuous)
-        )
+        .background(Color.primary.opacity(0.035),
+                    in: RoundedRectangle(cornerRadius: Theme.rSmall, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: Theme.rSmall, style: .continuous)
+                .strokeBorder(Theme.hairline, lineWidth: 1)
+                .allowsHitTesting(false)
+        }
     }
 }

@@ -7,6 +7,7 @@
 //
 
 import SwiftUI
+import LumitextCore
 
 @main
 struct LumitextApp: App {
@@ -16,14 +17,33 @@ struct LumitextApp: App {
     // not touch the PRODUCTION /Users/Shared channel (on a fresh machine the
     // eager onboarding save would write a real config.json). XCTest sets this
     // env var in the host process.
-    @StateObject private var model = AppModel(
-        persist: ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil)
+    @StateObject private var model = Self.makeModel()
+
+    /// Debug visual verification never reads or writes the user's settings and
+    /// never activates or registers the embedded screen saver. The fixed sample
+    /// is rendered by the real editor, with the same color preset and text view.
+    @MainActor private static func makeModel() -> AppModel {
+        let model = AppModel(persist: !SnapshotAppDelegate.isSnapshotMode
+            && ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil)
+        #if DEBUG
+        if SnapshotAppDelegate.isSnapshotMode {
+            model.config.text = "Take it slow."
+            if let paper = StylePreset.all.first(where: { $0.id == "paper" }) {
+                model.config.backgroundColor = paper.background
+                model.config.textColor = paper.text
+            }
+        }
+        #endif
+        return model
+    }
     @StateObject private var activation = ActivationManager()
 
     var body: some Scene {
         WindowGroup {
             MainView(model: model, activation: activation)
                 .task {
+                    guard !SnapshotAppDelegate.isSnapshotMode,
+                          ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
                     activation.refresh()
                     // Off-main housekeeping: a crash mid-move can orphan multi-MB
                     // staging/backup bundles in /Applications.
@@ -43,6 +63,8 @@ struct LumitextApp: App {
                 // re-reads system state on the main actor.
                 .onReceive(NotificationCenter.default.publisher(
                     for: NSApplication.didBecomeActiveNotification)) { _ in
+                    guard !SnapshotAppDelegate.isSnapshotMode,
+                          ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
                     activation.refreshIfStale()
                     model.refreshFontFamilies()
                 }

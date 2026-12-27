@@ -61,7 +61,7 @@ struct ConfigPanel: View {
                     placeholder: String(localized: "Type something to display",
                                         defaultValue: "Type something to display")
                 )
-                .frame(minHeight: 60, maxHeight: 120)
+                .frame(minHeight: 72, maxHeight: 96)
                 .accessibilityLabel(Text("Screensaver text"))
                 // A config.text change NOT made through this binding (preset,
                 // programmatic load) means the truncation notice — which describes
@@ -79,7 +79,7 @@ struct ConfigPanel: View {
                 }
             }
 
-            Section("Font") {
+            Section("Typography") {
                 Picker("Family", selection: $config.fontFamily) {
                     Text("System").tag("")
                     ForEach(fontFamilies.filter { !$0.isEmpty }, id: \.self) { family in
@@ -120,8 +120,8 @@ struct ConfigPanel: View {
 
             Section("Colors") {
                 ThemePresets(config: $config)
-                ColorPicker("Text", selection: $config.textColor.asColor, supportsOpacity: true)
-                ColorPicker("Background", selection: $config.backgroundColor.asColor, supportsOpacity: false)
+                ColorPicker("Text color", selection: $config.textColor.asColor, supportsOpacity: true)
+                ColorPicker("Background color", selection: $config.backgroundColor.asColor, supportsOpacity: false)
                 if lowContrast {
                     warningRow(String(localized: "lowContrastWarning",
                                       defaultValue: "Text may be hard to read on this background"),

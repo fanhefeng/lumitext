@@ -16,9 +16,11 @@ preview that matches exactly what you'll see.
 - Standard, per-environment file locations, openable from the menu bar.
 - Localized in English and 简体中文 (zh-Hans).
 
-> **Status:** in active development (pre-release). Built and verified on macOS 26.5.
+> **Status:** ad-hoc-signed releases; Developer ID notarization is pending. Requires macOS Tahoe 26 or later.
 
-![Lumitext configuration window](docs/images/config-window.png)
+![Lumitext 0.3 editor with the Paper preset](docs/images/config-window-v0.3.0.png)
+
+The native editor screenshot above uses a fixed sample in an isolated development build.
 
 ## Why
 
@@ -96,41 +98,30 @@ only to the unified system log — view both (host + saver) with:
 Pre-built releases ship as **ad-hoc-signed zips** on the [GitHub Releases
 page](https://github.com/fanhefeng/lumitext/releases) — download the latest, then
 follow [Installing a downloaded zip](#installing-a-downloaded-zip) below (the
-unblock steps there are required). Signed + notarized DMGs and a Homebrew cask
+instructions there describe first-launch verification). Signed + notarized DMGs and a Homebrew cask
 will follow once the project has a Developer ID (PLAN.md M0). Building from
 source (below) works too.
 
 Sharing an unsigned preview build with someone: `./scripts/make-share-zip.sh
 build/Debug/Lumitext.app` (the build `dev-build-install.sh` produces) creates a zip
 containing the app plus step-by-step
-install/unblock instructions (`distribution/安装说明.txt`). Recipients need macOS 26+;
-hand-offs via USB/scp open with no prompts, downloads need one Gatekeeper approval
-(both paths are covered in the bundled instructions).
+installation instructions (`distribution/安装说明.txt`). Recipients need macOS 26+;
+downloaded builds may require a first-launch Gatekeeper approval (see below).
 
 ### Installing a downloaded zip
 
-A released build ships as a zip of an ad-hoc-signed, **not notarized** app, so a
-downloaded copy needs two extra steps beyond "drag to /Applications" — otherwise
-Gatekeeper blocks it, and the *very first* launch can hang for 1–2 minutes (icon
-bounces, no window) while macOS runs its first-launch security assessment. Unzip,
-then:
+The official release is an ad-hoc-signed, **not notarized** app. Only download from
+[GitHub Releases](https://github.com/fanhefeng/lumitext/releases). Check the filename,
+version and SHA-256 published with the release (a matching digest verifies the bytes,
+not the developer's identity).
 
-```bash
-osascript -e 'tell application "Lumitext" to quit' 2>/dev/null   # quit any running copy first
-rm -rf /Applications/Lumitext.app
-cp -R ~/Downloads/Lumitext.app /Applications/                    # adjust to the unzipped path
-
-xattr -dr com.apple.quarantine /Applications/Lumitext.app        # remove the download quarantine
-spctl -a -vv /Applications/Lumitext.app                          # pre-warm the assessment (prints "rejected" — expected)
-
-open /Applications/Lumitext.app
-```
-
-`xattr -dr` clears the **Gatekeeper block**; `spctl -a` pre-warms (and caches) the
-**first-launch assessment** so the first double-click doesn't hang — they fix two
-*different* problems. Both go away once the project ships a Developer ID-signed,
-notarized release (PLAN.md M0). The bundled `distribution/安装说明.txt` walks
-non-technical recipients through the same steps.
+1. Unzip the download, quit any running Lumitext, and drag the new app to Applications.
+2. If macOS reports that it cannot verify the developer, review the source and release
+   information. If you trust the app, follow Apple's first-launch instructions:
+   attempt to open it, then choose **System Settings → Privacy & Security → Open Anyway**
+   when that option is offered.
+3. If macOS reports that the app is damaged, modified, or malicious, stop; do not bypass
+   that warning. Check the official download and contact the project.
 
 ### Installation notes
 
@@ -166,8 +157,9 @@ activate from anywhere else).
    screen saver on every display — or pick **LumitextSaver** by hand in System Settings →
    Screen Saver.
 2. **Edit your text.** Type in the app and choose font, weight, size, color, line
-   spacing, and position. The preview updates live and matches the real screensaver
-   exactly; changes autosave.
+   spacing, and position. The neutral native editor keeps the controls alongside the
+   live preview; the renderer is shared with the saver, and the preview follows the
+   editor window's display aspect. Other displays can wrap differently. Changes autosave.
 3. **Set the idle delay.** Choose how long macOS waits before starting the screensaver.
    For the longest visible time, set System Settings → Lock Screen → "require password"
    to begin a little *after* the screensaver starts (see [About "lock

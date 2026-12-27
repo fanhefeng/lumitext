@@ -3,6 +3,7 @@
 /* ConfigPanel sections & labels */
 "Text" = "文字";
 "Font" = "文字样式";
+"Typography" = "文字样式";
 "Family" = "字体";
 "Weight" = "字重";
 "Size" = "字号";
@@ -28,6 +29,9 @@
 
 /* Preview */
 "Preview" = "预览";
+"Live preview" = "实时预览";
+"Changes appear here as you edit." = "编辑时即时显示效果。";
+"Preview follows this window’s display; text may wrap differently on other displays" = "预览以当前窗口所在显示器为准；文字在其他显示器上的换行位置可能不同";
 "Your text will appear here" = "文字将显示在这里";
 "Preview matches the main display; text may wrap differently on your other displays" = "预览以主显示器为准；文字在其他显示器上的换行位置可能不同";
 
@@ -65,6 +69,7 @@
 "Screen saver set" = "已设为屏保";
 "Active" = "已启用";
 "Not active" = "未启用";
+"Status not yet checked" = "尚未确认";
 "Start after" = "闲置后启动";
 "Why text disappears at the lock screen" = "为什么锁屏后文字会消失";
 "Open Screen Saver Settings…" = "打开屏幕保护程序设置…";

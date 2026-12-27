@@ -4,7 +4,7 @@
 # Actions tab.
 #
 # Signing: ad-hoc only (no Apple Developer ID yet) — the build is NOT notarized,
-# so a *downloaded* copy needs one Gatekeeper approval (right-click → Open). The
+# so a downloaded copy may need first-launch approval in System Settings. The
 # Release notes below say so. Once a Developer ID is available, swap the ad-hoc
 # sign step for scripts/sign.sh + scripts/notarize.sh and the prompt goes away.
 name: Release
@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to create (e.g. v0.1.1)"
+        description: "Existing release tag (e.g. v0.3.0)"
         required: true
 
 permissions:
@@ -31,11 +31,19 @@ jobs:
     runs-on: macos-26 # GA since 2026-02-26, default Xcode 26.4.1
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
 
       - name: Resolve tag & version
         id: v
+        env:
+          RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
         run: |
-          TAG="${{ github.event.inputs.tag || github.ref_name }}"
+          TAG="$RELEASE_TAG"
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Expected a release tag vMAJOR.MINOR.PATCH" >&2
+            exit 1
+          fi
           echo "tag=$TAG"            >> "$GITHUB_OUTPUT"
           echo "version=${TAG#v}"    >> "$GITHUB_OUTPUT"   # v0.1.1 -> 0.1.1
 
@@ -78,27 +86,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="${{ steps.v.outputs.tag }}"
+          ASSET="Lumitext-$TAG.zip"
+          SHA=$(shasum -a 256 "$ASSET" | cut -d ' ' -f1)
           NOTES="$(cat <<'MD'
           Ad-hoc-signed build — **not notarized** (Apple Developer ID pending).
+          Requires **macOS 26 (Tahoe)** or later.
 
-          Requires **macOS 26 (Tahoe)**.
+          Download only from this project's official GitHub Releases. Confirm the version
+          and asset digest before opening. A digest verifies bytes, not publisher identity.
+          Unzip, quit any running Lumitext, and drag Lumitext.app to Applications.
+          If macOS only reports an unidentified developer and you trust the source, follow
+          System Settings → Privacy & Security → Open Anyway when offered.
+          Do not override warnings of damage, modification or malware.
 
-          **Install**
-
-          1. Unzip and drag **Lumitext.app** into `/Applications`.
-          2. Approve it once (it is not notarized yet). Easiest — open **Terminal** and run
-          `xattr -dr com.apple.quarantine /Applications/Lumitext.app` (prefix with `sudo ` if
-          it is refused). This also clears the embedded screensaver so it registers reliably.
-          Prefer the UI? Double-click once (it will be blocked), then **System Settings →
-          Privacy & Security → Open Anyway** and enter your password. *(The old
-          right-click → Open trick no longer works on macOS 26.)*
-          3. Open Lumitext, set your text / font / colors, and click **Set as Screen Saver**
-          (or pick **LumitextSaver** in System Settings → Screen Saver).
+          Edit your text, font, colors and position; the preview uses the saver renderer.
+          Set Lumitext as the screen saver from the app, or use System Settings.
           MD
           )"
-          # create on first run for this tag; fall back to replacing the asset on re-run
-          gh release create "$TAG" "Lumitext-$TAG.zip" \
-            --target "$GITHUB_SHA" \
-            --title "Lumitext $TAG" \
-            --notes "$NOTES" \
-          || gh release upload "$TAG" "Lumitext-$TAG.zip" --clobber
+          if [ "$TAG" = "v0.3.0" ]; then
+            NOTES="$(printf '%s\n\n%s' "Native editor update: quieter preview, more legible color presets, responsive activation controls and editor-window display tracking." "$NOTES")"
+          fi
+          NOTES="$(printf '%s\n\nSHA-256 (%s): %s\n' "$NOTES" "$ASSET" "$SHA")"
+          # Do not replace a previously published asset: verify first and keep release history.
+          gh release create "$TAG" "$ASSET" \
+            --verify-tag --title "Lumitext $TAG" --notes "$NOTES"

@@ -4,6 +4,7 @@ macOS Tahoe (26.x)-only custom-text screensaver. Host app `Lumitext.app` embeds 
 ExtensionKit screensaver `LumitextSaver.appex` (modern `com.apple.screensaver`
 extension point — NOT a legacy `.saver`). Full architecture & milestone plan: `PLAN.md`.
 Key decisions are recorded in `docs/adr/`.
+Product acceptance, UI, and trust boundaries: [PRODUCT](docs/PRODUCT.md), [DESIGN](docs/DESIGN.md), [SECURITY](docs/SECURITY.md).
 
 ## Build
 
