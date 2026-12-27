@@ -36,9 +36,9 @@ struct StylePreset: Identifiable {
 struct ThemePresets: View {
     @Binding var config: LumitextConfig
 
-    /// Adaptive grid: the swatches reflow and stretch to fill whatever width the
-    /// sidebar currently has, instead of sitting fixed-size at the leading edge.
-    private let columns = [GridItem(.adaptive(minimum: 56), spacing: Theme.s2)]
+    /// Two rows of three keep bilingual preset names legible and make the
+    /// selected color visible without relying on the accent outline alone.
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: Theme.s2), count: 3)
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: Theme.s2) {
@@ -66,7 +66,7 @@ struct ThemePresets: View {
                 Text("Aa")
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(preset.text.swiftUIColor)
-                    .frame(maxWidth: .infinity, minHeight: 30)
+                    .frame(maxWidth: .infinity, minHeight: 34)
                     .background(
                         preset.background.swiftUIColor,
                         in: RoundedRectangle(cornerRadius: Theme.rSmall, style: .continuous)
@@ -75,8 +75,17 @@ struct ThemePresets: View {
                         RoundedRectangle(cornerRadius: Theme.rSmall, style: .continuous)
                             .strokeBorder(selected ? Theme.accent : Theme.hairline, lineWidth: selected ? 2 : 1)
                     )
+                    .overlay(alignment: .topTrailing) {
+                        if selected {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 9, weight: .bold))
+                                .foregroundStyle(preset.text.swiftUIColor)
+                                .padding(5)
+                                .accessibilityHidden(true)
+                        }
+                    }
                 Text(preset.nameKey)
-                    .font(.system(size: 9))
+                    .font(.caption.weight(selected ? .semibold : .regular))
                     .foregroundStyle(selected ? Color.primary : Color.secondary)
             }
             .contentShape(Rectangle())

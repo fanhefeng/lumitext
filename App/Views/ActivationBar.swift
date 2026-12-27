@@ -39,50 +39,23 @@ struct ActivationBar: View {
                 moveNotice
             }
 
-            HStack(spacing: Theme.s3) {
-                activateButton
-
-                HStack(spacing: 6) {
-                    Circle()
-                        .fill(activation.isActiveSaver ? Theme.ok : Color.secondary.opacity(0.5))
-                        .frame(width: 7, height: 7)
-                    Text(activation.isActiveSaver ? "Active" : "Not active")
-                        .font(.system(size: 12))
-                        .foregroundStyle(activation.isActiveSaver ? Color.primary : Color.secondary)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: Theme.s3) {
+                    status
+                    Spacer(minLength: Theme.s3)
+                    idleControl
+                    activateButton
                 }
-                .animation(reduceMotion ? nil : Theme.selectAnim, value: activation.isActiveSaver)
-                .help(activation.isActiveSaver ? Text("Active") : Text("Not active"))
-                // One labeled status element — a bare "Active" Text floating in
-                // the VoiceOver order doesn't say active WHAT.
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("Screen saver status"))
-                .accessibilityValue(activation.isActiveSaver ? Text("Active") : Text("Not active"))
-
-                Spacer(minLength: 0)
-
-                HStack(spacing: Theme.s2) {
-                    Text("Start after")
-                        .font(.system(size: 12))
-                        .foregroundStyle(.secondary)
-                        // The Picker carries its own accessibilityLabel below;
-                        // leaving this visual label visible to VoiceOver makes
-                        // it announce "Start after" twice.
-                        .accessibilityHidden(true)
-                    Picker("", selection: Binding(
-                        get: { activation.idleTimeSeconds },
-                        set: { activation.setIdleTime($0) }
-                    )) {
-                        ForEach(pickerChoices, id: \.1) { Text($0.0).tag($0.1) }
+                VStack(alignment: .leading, spacing: Theme.s2) {
+                    HStack {
+                        status
+                        Spacer(minLength: Theme.s2)
+                        idleControl
                     }
-                    .labelsHidden()
-                    .frame(width: 104)
-                    // Disabled while activate()/move are in flight: setIdleTime
-                    // shares the lastError channel, and a failure reported while
-                    // activate() is suspended would be silently wiped by its
-                    // success-path refresh().
-                    .disabled(activation.busy || activation.moving)
-                    .accessibilityLabel(Text("Start after"))
-                    .help("How long the Mac must be idle before the screen saver starts")
+                    HStack {
+                        Spacer()
+                        activateButton
+                    }
                 }
             }
 
@@ -160,6 +133,54 @@ struct ActivationBar: View {
         .animation(reduceMotion ? nil : Theme.selectAnim, value: activation.stateLoaded && activation.idleTimeSeconds == 0)
     }
 
+    private var statusText: LocalizedStringKey {
+        guard activation.stateLoaded else { return "Status not yet checked" }
+        return activation.isActiveSaver ? "Active" : "Not active"
+    }
+
+    private var status: some View {
+        HStack(spacing: 6) {
+            Circle()
+                .fill(activation.stateLoaded && activation.isActiveSaver ? Theme.ok : Color.secondary.opacity(0.5))
+                .frame(width: 7, height: 7)
+            Text(statusText)
+                .font(.callout)
+                .foregroundStyle(activation.stateLoaded && activation.isActiveSaver ? Color.primary : Color.secondary)
+                .fixedSize()
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Screen saver status"))
+        .accessibilityValue(Text(statusText))
+    }
+
+    private var idleControl: some View {
+        HStack(spacing: Theme.s2) {
+            Text("Start after")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .fixedSize()
+                .accessibilityHidden(true)
+            if activation.stateLoaded {
+                Picker("", selection: Binding(
+                    get: { activation.idleTimeSeconds },
+                    set: { activation.setIdleTime($0) }
+                )) {
+                    ForEach(pickerChoices, id: \.1) { Text($0.0).tag($0.1) }
+                }
+                .labelsHidden()
+                .frame(width: 104)
+                .disabled(activation.busy || activation.moving)
+                .accessibilityLabel(Text("Start after"))
+                .help("How long the Mac must be idle before the screen saver starts")
+            } else {
+                Text("—")
+                    .frame(width: 104)
+                    .foregroundStyle(.secondary)
+                    .accessibilityLabel(Text("Status not yet checked"))
+            }
+        }
+    }
+
     /// The window's primary action: Return-triggerable, shows progress while the
     /// pluginkit+PaperSaver run is in flight, and confirms success inline.
     private var activateButton: some View {
@@ -183,10 +204,11 @@ struct ActivationBar: View {
                 // green checkmark must not keep contradicting the status dot.
                 Label("Screen saver set", systemImage: "checkmark.circle.fill")
             } else {
-                Label("Set as Screen Saver", systemImage: "sparkles.tv")
+                Text("Set as Screen Saver")
             }
         }
-        .buttonStyle(.glassProminent)
+        .buttonStyle(.borderedProminent)
+        .fixedSize()
         .tint(justActivated && activation.isActiveSaver ? Theme.ok : Theme.accent)
         .keyboardShortcut(.defaultAction)
         // Also disabled during the green confirmation window — a second click
@@ -219,7 +241,7 @@ struct ActivationBar: View {
                     Text("Move…")
                 }
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.bordered)
             .disabled(activation.moving || activation.busy)
         }
     }

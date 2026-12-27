@@ -18,17 +18,19 @@ struct MainView: View {
     var body: some View {
         NavigationSplitView {
             ConfigPanel(config: $model.config, fontFamilies: model.fontFamilies)
-                .navigationSplitViewColumnWidth(min: 320, ideal: 360, max: 420)
+                .navigationSplitViewColumnWidth(min: 320, ideal: 350, max: 420)
         } detail: {
             VStack(alignment: .leading, spacing: Theme.s4) {
                 PreviewPane(config: model.config)
-                ActivationBar(activation: activation)
+                Divider()
                 if let warn = model.persistenceWarning {
                     persistenceBanner(warn)
                 }
+                ActivationBar(activation: activation)
             }
             .padding(Theme.s5)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Color(nsColor: .windowBackgroundColor))
         }
         .navigationTitle("Lumitext")
         .frame(minWidth: 880, minHeight: 720)

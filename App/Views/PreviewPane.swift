@@ -2,10 +2,10 @@
 //  PreviewPane.swift
 //  Lumitext
 //
-//  Live WYSIWYG preview presented as a display: dark bezel, screen glass, soft
-//  glow shadow. Embeds the SAME LumitextTextView the screensaver uses; the
-//  renderer scales typography by container height, so this small preview is a
-//  faithful miniature of the full-screen result. Config changes crossfade.
+//  Live WYSIWYG preview on a quiet, matte surface. Embeds the SAME
+//  LumitextTextView the screensaver uses and preserves its exact aspect ratio.
+//  The content is the user's text; decorative glow and gradient bezels would
+//  take visual attention away from it.
 //
 
 import SwiftUI
@@ -27,9 +27,14 @@ struct PreviewPane: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Theme.s2) {
-            Text("Preview")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: Theme.s1) {
+                Text("Live preview")
+                    .font(.title2.weight(.semibold))
+                Text("Changes appear here as you edit.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+            }
+            .accessibilityElement(children: .combine)
 
             // Screen. No .animation(value:) here — preset/position mutations are
             // already wrapped in withAnimation at the source, and diffing the
@@ -48,48 +53,32 @@ struct PreviewPane: View {
                         Label("Your text will appear here", systemImage: "text.cursor")
                             .font(.callout)
                             .foregroundStyle(
-                                (config.backgroundColor.isLight ? Color.black : Color.white).opacity(0.5)
+                                (config.backgroundColor.isLight ? Color.black : Color.white).opacity(0.75)
                             )
                             .allowsHitTesting(false)
                     }
                 }
                 .aspectRatio(screenAspect, contentMode: .fit)
-                .padding(7)
+                .padding(2)
                 .background {
-                    // Bezel
-                    RoundedRectangle(cornerRadius: Theme.rScreen + 6, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [Color(white: 0.16), Color(white: 0.05)],
-                                startPoint: .top, endPoint: .bottom
-                            )
-                        )
-                        .overlay(
-                            RoundedRectangle(cornerRadius: Theme.rScreen + 6, style: .continuous)
-                                .strokeBorder(Color.white.opacity(0.12), lineWidth: 1)
-                        )
+                    RoundedRectangle(cornerRadius: Theme.rScreen + 2, style: .continuous)
+                        .fill(Color(nsColor: .controlBackgroundColor))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: Theme.rScreen + 2, style: .continuous)
+                                .strokeBorder(Theme.hairline, lineWidth: 1)
+                        }
                 }
-                .shadow(color: config.backgroundColor.swiftUIColor.opacity(0.45), radius: 26, y: 10)
             // Fill whatever height the right column offers; the aspect-fit screen
             // centers inside, so a taller window means a bigger preview instead
             // of dead space.
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .onReceive(NotificationCenter.default.publisher(
-                for: NSApplication.didChangeScreenParametersNotification)) { _ in
-                screenAspect = Self.mainScreenAspect()
-                hasMixedAspects = Self.screensDisagreeOnAspect()
-            }
-            // didChangeScreenParameters does NOT fire when the window is merely
-            // dragged between two already-attached displays — without this the
-            // preview keeps the previous display's aspect (stale wrap points).
-            .onReceive(NotificationCenter.default.publisher(
-                for: NSWindow.didChangeScreenNotification)) { note in
-                guard let window = note.object as? NSWindow,
-                      window.isVisible,
-                      let screen = window.screen,
-                      let a = Self.aspect(of: screen) else { return }
-                screenAspect = a
-                hasMixedAspects = Self.screensDisagreeOnAspect()
+            // Track the actual editor window, not every visible window: the
+            // floating system color picker may be on another display.
+            .background {
+                PreviewWindowReader { screen in
+                    if let a = Self.aspect(of: screen) { screenAspect = a }
+                    hasMixedAspects = Self.screensDisagreeOnAspect()
+                }
             }
             // The preview repeats the editor's text — exposing the whole SwiftUI
             // subtree to VoiceOver duplicates every word in the swipe order.
@@ -97,7 +86,7 @@ struct PreviewPane: View {
             .accessibilityLabel(Text("Preview"))
 
             if hasMixedAspects {
-                Label("Preview matches the main display; text may wrap differently on your other displays",
+                Label("Preview follows this window’s display; text may wrap differently on other displays",
                       systemImage: "display.2")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -126,5 +115,49 @@ struct PreviewPane: View {
         let aspects = NSScreen.screens.compactMap(aspect(of:))
         guard let first = aspects.first else { return false }
         return aspects.contains { abs($0 - first) > 0.01 }
+    }
+}
+
+
+/// A zero-content AppKit view observes only its own editor window. App state
+/// updates happen after SwiftUI's layout pass; a moved/detached window cannot
+/// publish a stale screen callback.
+private struct PreviewWindowReader: NSViewRepresentable {
+    var onScreen: (NSScreen) -> Void
+
+    func makeNSView(context: Context) -> ReaderView {
+        let view = ReaderView()
+        view.onScreen = onScreen
+        return view
+    }
+
+    func updateNSView(_ view: ReaderView, context: Context) { view.onScreen = onScreen }
+
+    final class ReaderView: NSView {
+        var onScreen: ((NSScreen) -> Void)?
+
+        override func viewDidMoveToWindow() {
+            super.viewDidMoveToWindow()
+            NotificationCenter.default.removeObserver(self)
+            guard let window else { return }
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(screenChanged(_:)),
+                name: NSWindow.didChangeScreenNotification, object: window)
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(screenChanged(_:)),
+                name: NSApplication.didChangeScreenParametersNotification, object: nil)
+            reportScreen()
+        }
+
+        @objc private func screenChanged(_ notification: Notification) { reportScreen() }
+
+        private func reportScreen() {
+            DispatchQueue.main.async { [weak self] in
+                guard let self, let screen = self.window?.screen else { return }
+                self.onScreen?(screen)
+            }
+        }
+
+        deinit { NotificationCenter.default.removeObserver(self) }
     }
 }
