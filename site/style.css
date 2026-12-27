@@ -65,6 +65,10 @@ h2 { font-size: clamp(50px, 5.7vw, 93px); }
 .demo-heading p { max-width: 41ch; color: #57564c; line-height: 1.6; }
 .demo-player .frame { aspect-ratio: 2/1; border-radius: 4px; }
 .demo-player .exhibit-art { object-position: center; }
+.editor-current { margin: clamp(24px, 4vw, 60px) auto 0; max-width: 1120px; }
+.editor-current img { display: block; width: 100%; height: auto; border: 1px solid #cec7b8; border-radius: 6px; }
+.editor-current figcaption { display: flex; gap: 8px 24px; flex-wrap: wrap; align-items: baseline; padding-top: 12px; color: #57564c; font-size: .9rem; }
+.editor-current figcaption strong { color: var(--ink); font-weight: 600; }
 .foot { align-items: flex-start; padding-block: 28px 42px; border-top: 1px solid #cec7b8; }
 .foot .wordmark { font-size: 27px; }
 .foot p { max-width: 52ch; font-size: .86rem; color: #666257; margin-top: 10px; }
